@@ -17,7 +17,7 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
- "devDependencies": {
+  "devDependencies": {
     "@tailwindcss/postcss": "^4.3.2",
     "@types/node": "latest",
     "@types/react": "latest",
