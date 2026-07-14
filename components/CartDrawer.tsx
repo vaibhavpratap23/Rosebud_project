@@ -1,12 +1,21 @@
 'use client';
 import { useCart } from '../hooks/useCart';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function CartDrawer() {
+  const [mounted, setMounted] = useState(false);
   const { cart, incrementItem, decrementItem, isDrawerOpen, toggleDrawer } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // Ensure this component only renders after mounting in the browser
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+  // Safety check: total defaults to 0 if cart is empty/undefined
+  const total = cart?.reduce((sum, item) => sum + (item.price * item.quantity), 0) ?? 0;
 
   const handleCheckout = () => {
     setIsProcessing(true);
@@ -40,7 +49,7 @@ export default function CartDrawer() {
         
         {/* Main Content Area */}
         <div className="flex-grow overflow-y-auto p-6">
-          {cart.length === 0 ? (
+          {!cart || cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-gray-500">
               <svg className="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
@@ -56,22 +65,22 @@ export default function CartDrawer() {
           ) : (
             <ul className="space-y-4">
               {cart.map((item) => (
-                <li key={item.id} className="flex justify-between items-center border-b pb-4">
+                <li key={item?.id ?? Math.random()} className="flex justify-between items-center border-b pb-4">
                   <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-rose-600 font-bold">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">{item?.name ?? 'Unknown Item'}</p>
+                    <p className="text-rose-600 font-bold">${((item?.price ?? 0) * (item?.quantity ?? 0)).toFixed(2)}</p>
                   </div>
                   
                   <div className="flex items-center gap-3">
                     <button 
-                      onClick={() => decrementItem(item.id)}
+                      onClick={() => item?.id && decrementItem(item.id)}
                       className="bg-gray-200 px-3 py-1 rounded-lg font-bold hover:bg-gray-300 transition-colors"
                     >-</button>
                     
-                    <span className="font-bold w-4 text-center">{item.quantity}</span>
+                    <span className="font-bold w-4 text-center">{item?.quantity ?? 0}</span>
                     
                     <button 
-                      onClick={() => incrementItem(item)}
+                      onClick={() => item && incrementItem(item)}
                       className="bg-gray-200 px-3 py-1 rounded-lg font-bold hover:bg-gray-300 transition-colors"
                     >+</button>
                   </div>
@@ -82,7 +91,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Checkout Footer */}
-        {cart.length > 0 && (
+        {cart && cart.length > 0 && (
           <div className="border-t p-6 bg-gray-50">
             <div className="flex justify-between text-lg font-bold mb-6">
               <span>Total</span>

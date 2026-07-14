@@ -33,6 +33,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cart, isLoaded]);
 
   const incrementItem = (product: Product) => {
+    if (!product?.id) return;
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -43,16 +44,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const decrementItem = (productId: string) => {
+    if (!productId || typeof productId !== 'string') return;
+    
     setCart((prev) => prev.map((item) => 
       item.id === productId ? { ...item, quantity: item.quantity - 1 } : item
     ).filter(item => item.quantity > 0));
   };
 
-  const getCartCount = () => cart.reduce((sum, item) => sum + item.quantity, 0);
+  const getCartCount = () => cart.reduce((sum, item) => sum + (item?.quantity ?? 0), 0);
   const toggleDrawer = () => setIsDrawerOpen(!isDrawerOpen);
 
   return (
-    <CartContext.Provider value={{ cart, incrementItem, decrementItem, getCartCount, isDrawerOpen, toggleDrawer }}>
+    <CartContext.Provider value={{ 
+      // FIX: Only provide the cart once loaded to prevent server-build crashes
+      cart: isLoaded ? cart : [], 
+      incrementItem, 
+      decrementItem, 
+      getCartCount, 
+      isDrawerOpen, 
+      toggleDrawer 
+    }}>
       {children}
     </CartContext.Provider>
   );
